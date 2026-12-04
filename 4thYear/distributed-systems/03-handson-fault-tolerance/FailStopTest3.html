@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Nó Distribuído</title>
+</head>
+<body>
+<h2>Sistema Distribuído - Nó</h2>
+
+ID do nó:
+<input id="nodeid">
+<br><br>
+
+Mensagem:
+<input id="msg">
+<button onclick="send()">Enviar</button>
+<br><br>
+
+<h3>Histórico de confirmação de envio</h3>
+<div id="confirmacao"></div>
+<br><br>
+
+<h3>Mensagens recebidas</h3>
+<div id="log"></div>
+
+</html>
+
+<script>
+function log(text){
+    document.getElementById("log").innerHTML += text + "<br>"
+}
+function send(){
+    let msg = document.getElementById("msg").value
+    let id = document.getElementById("nodeid").value
+    localStorage.setItem("message", id + "- " + msg)
+}
+
+window.addEventListener("storage", function(event){
+    if(event.key === "message"){
+        log(event.newValue)
+        let confirmation = "Mensagem recebida!"
+        let id = document.getElementById("nodeid").value
+        localStorage.setItem("confirm", id + "- " + confirmation)
+    }
+    if(event.key === "confirm"){
+        let c = document.getElementById("confirmacao")
+        c.innerHTML = event.newValue + "<br>" + c.innerHTML
+    }
+})
+</script>
+</body>

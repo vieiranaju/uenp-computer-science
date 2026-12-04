@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <h2>Multicast WebSocket</h2>
+    Grupo:
+    <input id="group">
+    <button onclick="join()">Entrar</button>
+    <br><br>
+    Mensagem:
+    <input id="msg">
+    <button onclick="send()">Enviar</button>
+    <div id="log"></div>
+    <script>
+        const ws = new WebSocket("ws://" + window.location.host)
+        function log(text) {
+            document.getElementById("log").innerHTML += text + "<br>"
+        }
+        function join() {
+            let group = document.getElementById("group").value
+            ws.send(JSON.stringify({
+                type: "join",
+                group: group
+            }))
+            log("Entrou no grupo " + group)
+        }
+        function send() {
+            let msg = document.getElementById("msg").value
+            let group = document.getElementById("group").value
+            // Gera ID unico para rastrear o ACK desta mensagem
+            let id = Date.now().toString() + Math.floor(Math.random() * 1000)
+            ws.send(JSON.stringify({
+                type: "msg",
+                group: group,
+                msg: msg,
+                id: id
+            }))
+            // Exibe mensagem com status inicial Pendente
+            log(`Voce: ${msg} - <span id="status-${id}" style="color:orange;font-weight:bold">Pendente</span>`)
+        }
+        ws.onmessage = (event) => {
+            let data = JSON.parse(event.data)
+            if (data.type === "msg") {
+                log("Recebido: " + data.msg)
+                // Envia ACK para o servidor confirmar o recebimento
+                ws.send(JSON.stringify({ type: "ack", id: data.id }))
+            } else if (data.type === "status") {
+                // Atualiza o status da mensagem na tela
+                let el = document.getElementById("status-" + data.id)
+                if (el) {
+                    el.innerText = data.status
+                    el.style.color = data.status === "Entregue" ? "green" : "red"
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

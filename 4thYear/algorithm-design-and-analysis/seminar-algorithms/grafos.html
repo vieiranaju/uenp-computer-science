@@ -1,0 +1,719 @@
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.slide { display: none; padding: 1.5rem 0; }
+.slide.active { display: block; }
+.slide-nav { display: flex; align-items: center; gap: 8px; padding: 1rem 0 0; border-top: 0.5px solid var(--color-border-tertiary); margin-top: 1.5rem; flex-wrap: wrap; }
+.nav-btn { padding: 6px 14px; font-size: 13px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: transparent; border-radius: var(--border-radius-md); color: var(--color-text-primary); }
+.nav-btn:hover { background: var(--color-background-secondary); }
+.nav-btn.primary { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+.slide-counter { margin-left: auto; font-size: 13px; color: var(--color-text-secondary); }
+.dot-nav { display: flex; gap: 6px; align-items: center; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-border-secondary); cursor: pointer; transition: background 0.2s; }
+.dot.active { background: var(--color-text-info); }
+h2.slide-title { font-size: 18px; font-weight: 500; margin-bottom: 1rem; color: var(--color-text-primary); }
+p.body { font-size: 14px; line-height: 1.7; color: var(--color-text-secondary); margin-bottom: 0.75rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; }
+.badge-teal { background: #E1F5EE; color: #085041; }
+.badge-coral { background: #FAECE7; color: #712B13; }
+.badge-blue { background: #E6F1FB; color: #0C447C; }
+.badge-gray { background: #F1EFE8; color: #444441; }
+.anim-area { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem; margin: 0.75rem 0; min-height: 140px; }
+.algo-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem; align-items: center; }
+.algo-btn { padding: 5px 12px; font-size: 12px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: transparent; border-radius: var(--border-radius-md); color: var(--color-text-primary); }
+.algo-btn:hover { background: var(--color-background-secondary); }
+.algo-btn.run { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+.algo-btn.reset { background: var(--color-background-secondary); }
+.log-area { font-family: var(--font-mono); font-size: 11px; line-height: 1.6; color: var(--color-text-secondary); min-height: 60px; max-height: 100px; overflow-y: auto; }
+.log-line { padding: 1px 0; }
+.log-line.highlight { color: var(--color-text-info); font-weight: 500; }
+.log-line.warn { color: #D85A30; font-weight: 500; }
+svg text { font-family: var(--font-sans); }
+</style>
+
+<div id="slides-wrapper">
+
+<!-- ==================== SLIDE 0: BFS ==================== -->
+<div class="slide active" id="slide-0">
+  <h2 class="slide-title">BFS — simulacao passo a passo</h2>
+  <p class="body">Grafo nao-dirigido: 5 vertices, fonte s = 1. Observe a fila FIFO, as distancias e as cores a cada passo.</p>
+  <div class="algo-controls">
+    <button class="algo-btn run"   onclick="bfsStep()">→ proximo passo</button>
+    <button class="algo-btn reset" onclick="bfsReset()">↺ reiniciar</button>
+    <span id="bfs-step-label" style="font-size:12px;color:var(--color-text-secondary);">passo 0</span>
+  </div>
+  <div class="anim-area">
+    <svg id="bfs-svg" viewBox="0 0 420 130" width="100%" height="130"></svg>
+  </div>
+  <div class="card" style="margin-top:0.5rem;">
+    <p style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px;">log de execucao</p>
+    <div class="log-area" id="bfs-log"></div>
+  </div>
+  <div class="grid3" style="margin-top:0.75rem;">
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">fila Q</p><p id="bfs-queue" style="font-family:var(--font-mono);font-size:13px;font-weight:500;">[1]</p></div>
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">distancias d</p><p id="bfs-dists" style="font-family:var(--font-mono);font-size:12px;">{1:0, 2:inf, 3:inf, 4:inf, 5:inf}</p></div>
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">vertices visitados</p><p id="bfs-visited" style="font-family:var(--font-mono);font-size:12px;">{ }</p></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 1: DFS ==================== -->
+<div class="slide" id="slide-1">
+  <h2 class="slide-title">DFS — simulacao e classificacao de arestas</h2>
+  <p class="body">Grafo dirigido: 6 vertices. Acompanhe os carimbos de tempo (desc/term) e a classificacao de cada aresta.</p>
+  <div class="algo-controls">
+    <button class="algo-btn run"   onclick="dfsStep()">→ proximo passo</button>
+    <button class="algo-btn reset" onclick="dfsReset()">↺ reiniciar</button>
+    <span id="dfs-step-label" style="font-size:12px;color:var(--color-text-secondary);">passo 0</span>
+  </div>
+  <div class="anim-area">
+    <svg id="dfs-svg" viewBox="0 0 420 140" width="100%" height="140"></svg>
+  </div>
+  <div class="grid2" style="margin-top:0.5rem;">
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;">log DFS</p><div class="log-area" id="dfs-log"></div></div>
+    <div class="card">
+      <p style="font-size:11px;font-weight:500;margin-bottom:6px;">Tipos de arestas</p>
+      <div style="font-size:12px;display:grid;gap:4px;">
+        <div><span class="badge badge-teal">arvore</span>  <span style="color:var(--color-text-secondary);">v branco ao explorar</span></div>
+        <div><span class="badge badge-coral">retorno</span> <span style="color:var(--color-text-secondary);">v cinzento (ancestral)</span></div>
+        <div><span class="badge badge-blue">direto</span>  <span style="color:var(--color-text-secondary);">v preto, u.d &lt; v.d</span></div>
+        <div><span class="badge badge-gray">cruzado</span> <span style="color:var(--color-text-secondary);">v preto, u.d &gt; v.d</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2: Componentes Conexos ==================== -->
+<div class="slide" id="slide-2">
+  <h2 class="slide-title">Componentes Conexos — simulacao via BFS</h2>
+  <p class="body">Grafo desconexo: 5 vertices, 3 arestas. Resultado: 2 componentes — {0,1,2} e {3,4}.</p>
+  <div class="algo-controls">
+    <button class="algo-btn run"   onclick="ccStep()">→ proximo passo</button>
+    <button class="algo-btn reset" onclick="ccReset()">↺ reiniciar</button>
+    <span id="cc-step-label" style="font-size:12px;color:var(--color-text-secondary);">passo 0</span>
+  </div>
+  <div class="anim-area">
+    <svg id="cc-svg" viewBox="0 0 420 130" width="100%" height="130"></svg>
+  </div>
+  <div class="card" style="margin-top:0.5rem;">
+    <p style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px;">log de execucao</p>
+    <div class="log-area" id="cc-log"></div>
+  </div>
+  <div class="grid3" style="margin-top:0.75rem;">
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">fila Q</p><p id="cc-queue" style="font-family:var(--font-mono);font-size:13px;font-weight:500;">[ ]</p></div>
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">componente de cada vertice</p><p id="cc-comps" style="font-family:var(--font-mono);font-size:11px;">-</p></div>
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">total encontrado</p><p id="cc-total" style="font-family:var(--font-mono);font-size:18px;font-weight:500;">0</p></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 3: Deteccao de Ciclos ==================== -->
+<div class="slide" id="slide-3">
+  <h2 class="slide-title">Deteccao de Ciclos — DFS com aresta de retorno</h2>
+  <p class="body">Grafo nao-dirigido: triangulo 0-1-2 + galho 0-3. Ciclo detectado quando DFS encontra vizinho CINZENTO que nao e o pai.</p>
+  <div class="algo-controls">
+    <button class="algo-btn run"   onclick="cycleStep()">→ proximo passo</button>
+    <button class="algo-btn reset" onclick="cycleReset()">↺ reiniciar</button>
+    <span id="cycle-step-label" style="font-size:12px;color:var(--color-text-secondary);">passo 0</span>
+  </div>
+  <div class="anim-area">
+    <svg id="cycle-svg" viewBox="0 0 420 130" width="100%" height="130"></svg>
+  </div>
+  <div class="grid2" style="margin-top:0.5rem;">
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;">log DFS</p><div class="log-area" id="cycle-log"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+      <p style="font-size:12px;font-weight:500;">Resultado:</p>
+      <p id="cycle-result" style="font-family:var(--font-mono);font-size:13px;color:var(--color-text-secondary);">aguardando...</p>
+      <p id="cycle-edge" style="font-size:11px;color:var(--color-text-secondary);"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 4: Pontos de Articulacao ==================== -->
+<div class="slide" id="slide-4">
+  <h2 class="slide-title">Pontos de Articulacao — Componentes Biconexos</h2>
+  <p class="body">Grafo: 5 vertices — 2 -- 0 -- 1 -- 3 / 4. Vertice e articulacao se sua remocao aumenta o numero de componentes.</p>
+  <div class="algo-controls">
+    <button class="algo-btn run"   onclick="articStep()">→ proximo passo</button>
+    <button class="algo-btn reset" onclick="articReset()">↺ reiniciar</button>
+    <span id="artic-step-label" style="font-size:12px;color:var(--color-text-secondary);">passo 0</span>
+  </div>
+  <div class="anim-area">
+    <svg id="artic-svg" viewBox="0 0 420 130" width="100%" height="130"></svg>
+  </div>
+  <div class="card" style="margin-top:0.5rem;">
+    <p style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px;">log de execucao</p>
+    <div class="log-area" id="artic-log"></div>
+  </div>
+  <div class="grid3" style="margin-top:0.75rem;">
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">desc[] — descoberta</p><p id="artic-desc" style="font-family:var(--font-mono);font-size:11px;">-</p></div>
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">low[] — minimo alcancavel</p><p id="artic-low" style="font-family:var(--font-mono);font-size:11px;">-</p></div>
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);">articulacoes encontradas</p><p id="artic-found" style="font-family:var(--font-mono);font-size:13px;font-weight:500;">{ }</p></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 5: Ordenacao Topologica ==================== -->
+<div class="slide" id="slide-5">
+  <h2 class="slide-title">Ordenacao Topologica — DFS em DAG</h2>
+  <p class="body">DAG: 4 vertices, arestas 0→1, 0→2, 1→3, 2→3. Ao finalizar cada vertice na DFS, insere na frente da lista.</p>
+  <div class="algo-controls">
+    <button class="algo-btn run"   onclick="topoStep()">→ proximo passo</button>
+    <button class="algo-btn reset" onclick="topoReset()">↺ reiniciar</button>
+    <span id="topo-step-label" style="font-size:12px;color:var(--color-text-secondary);">passo 0</span>
+  </div>
+  <div class="anim-area">
+    <svg id="topo-svg" viewBox="0 0 420 130" width="100%" height="130"></svg>
+  </div>
+  <div class="grid2" style="margin-top:0.5rem;">
+    <div class="card"><p style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;">log DFS</p><div class="log-area" id="topo-log"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+      <p style="font-size:12px;font-weight:500;">Ordem topologica atual:</p>
+      <p id="topo-order" style="font-family:var(--font-mono);font-size:16px;font-weight:500;color:var(--color-text-info);">[ ]</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides-wrapper -->
+
+<div class="slide-nav">
+  <button class="nav-btn" onclick="goSlide(-1)">← anterior</button>
+  <div class="dot-nav" id="dot-nav"></div>
+  <button class="nav-btn primary" onclick="goSlide(1)">proximo →</button>
+  <span class="slide-counter" id="slide-counter">1 / 6</span>
+</div>
+
+<script>
+const TOTAL = 6;
+let cur = 0;
+
+function goSlide(d) {
+  document.getElementById('slide-'+cur).classList.remove('active');
+  cur = Math.max(0, Math.min(TOTAL-1, cur+d));
+  document.getElementById('slide-'+cur).classList.add('active');
+  updateNav();
+  if (cur===0 && !bfsInit)   initBFS();
+  if (cur===1 && !dfsInit)   initDFS();
+  if (cur===2 && !ccInit)    initCC();
+  if (cur===3 && !cycleInit) initCycle();
+  if (cur===4 && !articInit) initArtic();
+  if (cur===5 && !topoInit)  initTopo();
+}
+
+const dots = document.getElementById('dot-nav');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0 ? ' active' : '');
+  d.onclick = () => { const diff = i-cur; if (diff !== 0) goSlide(diff); };
+  dots.appendChild(d);
+}
+
+function updateNav() {
+  document.querySelectorAll('.dot').forEach((d,i) => d.className='dot'+(i===cur?' active':''));
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+TOTAL;
+}
+
+/* ─────────────── helpers ─────────────── */
+const CMAP = {W:'#D3D1C7', G:'#85B7EB', B:'#444441'};
+const TMAP = {W:'#5F5E5A', G:'#042C53', B:'#F1EFE8'};
+
+function appendLog(logId, msg, cls='') {
+  const log  = document.getElementById(logId);
+  const line = document.createElement('div');
+  line.className   = 'log-line' + (cls ? ' '+cls : '');
+  line.textContent = '> ' + msg;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+/* ══════════════════════════════════════════════════════
+   BFS
+══════════════════════════════════════════════════════ */
+const BFS_EDGES = [[1,2],[1,4],[2,3],[2,5],[3,5],[4,5]];
+const BFS_ADJ   = {1:[2,4], 2:[1,3,5], 3:[2,5], 4:[1,5], 5:[2,3,4]};
+const BFS_POS   = {1:[50,65], 2:[140,25], 3:[230,65], 4:[230,110], 5:[320,65]};
+let bfsInit=false, bfsSteps=[], _bfsIdx=0;
+
+function initBFS() { bfsInit=true; bfsReset(); }
+
+function drawBFSGraph(state) {
+  const svg = document.getElementById('bfs-svg');
+  let html = '';
+  BFS_EDGES.forEach(([a,b]) => {
+    const [x1,y1]=BFS_POS[a], [x2,y2]=BFS_POS[b];
+    const inTree = state.treeEdges && state.treeEdges.some(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${inTree?'#378ADD':'#B4B2A9'}" stroke-width="${inTree?2:1}"/>`;
+  });
+  for (let n=1; n<=5; n++) {
+    const [x,y]=BFS_POS[n];
+    const dist = state.d[n]===Infinity ? 'inf' : state.d[n];
+    html += `<circle cx="${x}" cy="${y}" r="18" fill="${CMAP[state.color[n]||'W']}" stroke="${state.current===n?'#185FA5':'#B4B2A9'}" stroke-width="${state.current===n?2.5:1}"/>`;
+    html += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="${TMAP[state.color[n]||'W']}" font-weight="500">${n}</text>`;
+    html += `<text x="${x}" y="${y+26}" text-anchor="middle" font-size="10" fill="#5F5E5A">d=${dist}</text>`;
+  }
+  svg.innerHTML = html;
+}
+
+function bfsReset() {
+  bfsSteps = [];
+  const s0 = {color:{1:'G',2:'W',3:'W',4:'W',5:'W'}, d:{1:0,2:Infinity,3:Infinity,4:Infinity,5:Infinity}, queue:[1], treeEdges:[], current:1};
+  bfsSteps.push(JSON.parse(JSON.stringify(s0)));
+  const queue=[1], color={...s0.color}, d={...s0.d}, treeEdges=[];
+  while (queue.length > 0) {
+    const u = queue.shift();
+    for (const v of BFS_ADJ[u]) {
+      if (color[v]==='W') {
+        color[v]='G'; d[v]=d[u]+1; queue.push(v); treeEdges.push([u,v]);
+        bfsSteps.push(JSON.parse(JSON.stringify({color:{...color},d:{...d},queue:[...queue],treeEdges:[...treeEdges],current:u})));
+      }
+    }
+    color[u]='B';
+    bfsSteps.push(JSON.parse(JSON.stringify({color:{...color},d:{...d},queue:[...queue],treeEdges:[...treeEdges],current:queue[0]||null})));
+  }
+  _bfsIdx=0;
+  drawBFSGraph(bfsSteps[0]);
+  document.getElementById('bfs-log').innerHTML='<div class="log-line highlight">BFS iniciado, fonte=1</div>';
+  updateBFSUI(bfsSteps[0]);
+  document.getElementById('bfs-step-label').textContent='passo 0';
+}
+
+function updateBFSUI(s) {
+  document.getElementById('bfs-queue').textContent   = s.queue&&s.queue.length>0?'['+s.queue.join(', ')+']':'[]';
+  document.getElementById('bfs-dists').textContent   = '{'+Object.entries(s.d).map(([k,v])=>k+':'+(v===Infinity?'inf':v)).join(', ')+'}';
+  const vis = Object.keys(s.color).filter(k=>s.color[k]==='B').map(Number);
+  document.getElementById('bfs-visited').textContent = vis.length>0?'{'+vis.join(', ')+'}':'{ }';
+}
+
+function bfsStep() {
+  if (!bfsInit) initBFS();
+  _bfsIdx = Math.min(_bfsIdx+1, bfsSteps.length-1);
+  const s = bfsSteps[_bfsIdx];
+  drawBFSGraph(s);
+  updateBFSUI(s);
+  document.getElementById('bfs-step-label').textContent = 'passo '+_bfsIdx;
+  const msg = s.current ? `Processando vertice ${s.current} (cor:${s.color[s.current]})` : 'BFS concluido';
+  appendLog('bfs-log', 'passo '+_bfsIdx+': '+msg, _bfsIdx===bfsSteps.length-1?'highlight':'');
+}
+
+/* ══════════════════════════════════════════════════════
+   DFS
+══════════════════════════════════════════════════════ */
+const DFS_NODES  = [1,2,3,4,5,6];
+const DFS_ADJ2   = {1:[2,4],2:[5],3:[6,5],4:[2],5:[4],6:[6]};
+const DFS_POS    = {1:[40,40],2:[120,20],3:[200,40],4:[120,110],5:[200,110],6:[310,70]};
+const DFS_EDGES2 = [[1,2],[1,4],[2,5],[3,6],[3,5],[4,2],[5,4]];
+let dfsInit=false, dfsSteps=[], _dfsIdx=0;
+
+function initDFS() { dfsInit=true; dfsReset(); }
+
+function dfsReset() {
+  dfsSteps=[]; _dfsIdx=0;
+  const color={1:'W',2:'W',3:'W',4:'W',5:'W',6:'W'};
+  const d={},f={},eTypes={};
+  let time=0;
+  function visit(u) {
+    time++; d[u]=time; color[u]='G';
+    dfsSteps.push({color:{...color},d:{...d},f:{...f},eTypes:{...eTypes},current:u,msg:`descoberto ${u} (d=${d[u]})`});
+    for (const v of (DFS_ADJ2[u]||[])) {
+      if (u===v){eTypes[u+'-'+v]='retorno';continue;}
+      if (color[v]==='W'){
+        eTypes[u+'-'+v]='arvore';
+        dfsSteps.push({color:{...color},d:{...d},f:{...f},eTypes:{...eTypes},current:u,msg:`aresta (${u},${v}): arvore`});
+        visit(v);
+      } else if (color[v]==='G'){
+        eTypes[u+'-'+v]='retorno';
+        dfsSteps.push({color:{...color},d:{...d},f:{...f},eTypes:{...eTypes},current:u,msg:`aresta (${u},${v}): retorno`});
+      } else {
+        eTypes[u+'-'+v]=d[u]<d[v]?'direto':'cruzado';
+        dfsSteps.push({color:{...color},d:{...d},f:{...f},eTypes:{...eTypes},current:u,msg:`aresta (${u},${v}): ${eTypes[u+'-'+v]}`});
+      }
+    }
+    time++; f[u]=time; color[u]='B';
+    dfsSteps.push({color:{...color},d:{...d},f:{...f},eTypes:{...eTypes},current:u,msg:`terminado ${u} (f=${f[u]})`});
+  }
+  for (const u of DFS_NODES) { if (color[u]==='W') visit(u); }
+  drawDFSGraph(dfsSteps[0]);
+  document.getElementById('dfs-log').innerHTML='<div class="log-line highlight">DFS iniciado</div>';
+  document.getElementById('dfs-step-label').textContent='passo 0';
+}
+
+function drawDFSGraph(state) {
+  const svg=document.getElementById('dfs-svg');
+  if (!state) return;
+  const ec={'arvore':'#1D9E75','retorno':'#D85A30','direto':'#378ADD','cruzado':'#888780'};
+  let html='';
+  DFS_EDGES2.forEach(([a,b]) => {
+    const [x1,y1]=DFS_POS[a],[x2,y2]=DFS_POS[b];
+    const key=a+'-'+b;
+    const col=state.eTypes&&state.eTypes[key]?ec[state.eTypes[key]]:'#D3D1C7';
+    const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy),ux=dx/len,uy=dy/len;
+    html+=`<defs><marker id="m${a}${b}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="${col}"/></marker></defs>`;
+    html+=`<line x1="${x1+ux*18}" y1="${y1+uy*18}" x2="${x2-ux*18}" y2="${y2-uy*18}" stroke="${col}" stroke-width="1.5" marker-end="url(#m${a}${b})"/>`;
+  });
+  for (const n of DFS_NODES) {
+    const [x,y]=DFS_POS[n];
+    html+=`<circle cx="${x}" cy="${y}" r="17" fill="${CMAP[state.color[n]||'W']}" stroke="${state.current===n?'#185FA5':'#B4B2A9'}" stroke-width="${state.current===n?2.5:1}"/>`;
+    html+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="${TMAP[state.color[n]||'W']}" font-weight="500">${n}</text>`;
+    html+=`<text x="${x}" y="${y+25}" text-anchor="middle" font-size="9" fill="#5F5E5A">${state.d[n]||'?'}/${state.f[n]||'?'}</text>`;
+  }
+  svg.innerHTML=html;
+}
+
+function dfsStep() {
+  if (!dfsInit) initDFS();
+  _dfsIdx=Math.min(_dfsIdx+1,dfsSteps.length-1);
+  const s=dfsSteps[_dfsIdx];
+  drawDFSGraph(s);
+  document.getElementById('dfs-step-label').textContent='passo '+_dfsIdx;
+  appendLog('dfs-log', s.msg, _dfsIdx===dfsSteps.length-1?'highlight':'');
+}
+
+/* ══════════════════════════════════════════════════════
+   COMPONENTES CONEXOS
+══════════════════════════════════════════════════════ */
+const CC_NODES = [0,1,2,3,4];
+const CC_EDGES = [[0,1],[1,2],[3,4]];
+const CC_ADJ   = {0:[1], 1:[0,2], 2:[1], 3:[4], 4:[3]};
+const CC_POS   = {0:[60,65], 1:[160,65], 2:[260,65], 3:[350,35], 4:[350,95]};
+const CC_COMP_FILL = ['','#1D9E75','#8B5CF6'];  // comp 1=teal, comp 2=purple
+
+let ccInit=false, ccSteps=[], _ccIdx=0;
+
+function buildCCSteps() {
+  const steps=[];
+  const color={}, comp={};
+  CC_NODES.forEach(v=>{color[v]='W';comp[v]=0;});
+  let cNum=0;
+  const push=(msg,cur=null,q=[])=>steps.push({color:{...color},comp:{...comp},msg,current:cur,queue:[...q],compNum:cNum});
+  push("Inicializando: todos nao visitados");
+  for (const s of CC_NODES) {
+    if (color[s]!=='W') continue;
+    cNum++;
+    const q=[s]; color[s]='G'; comp[s]=cNum;
+    push(`Comp ${cNum}: BFS iniciado em ${s}`,s,q);
+    while (q.length>0) {
+      const u=q[0];
+      push(`Comp ${cNum}: processando ${u}`,u,[...q]);
+      for (const v of CC_ADJ[u]) {
+        if (color[v]==='W') {
+          color[v]='G'; comp[v]=cNum; q.push(v);
+          push(`Comp ${cNum}: ${v} descoberto`,u,[...q]);
+        }
+      }
+      q.shift(); color[u]='B';
+      push(`Comp ${cNum}: ${u} finalizado`,q[0]!==undefined?q[0]:null,[...q]);
+    }
+    push(`Comp ${cNum} completo: {${CC_NODES.filter(v=>comp[v]===cNum).join(',')}}`,null,[]);
+  }
+  push(`Pronto! ${cNum} componentes encontrados`);
+  return steps;
+}
+
+function initCC() { ccInit=true; ccReset(); }
+
+function drawCCGraph(state) {
+  const svg=document.getElementById('cc-svg');
+  let html='';
+  CC_EDGES.forEach(([a,b])=>{
+    const [x1,y1]=CC_POS[a],[x2,y2]=CC_POS[b];
+    html+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B4B2A9" stroke-width="1"/>`;
+  });
+  for (const n of CC_NODES) {
+    const [x,y]=CC_POS[n];
+    let fill=CMAP[state.color[n]||'W'];
+    if (state.color[n]==='B' && state.comp[n]>0) fill=CC_COMP_FILL[state.comp[n]]||'#444441';
+    const isCur=state.current===n;
+    html+=`<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="${isCur?'#185FA5':'#B4B2A9'}" stroke-width="${isCur?2.5:1}"/>`;
+    html+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="${TMAP[state.color[n]||'W']}" font-weight="500">${n}</text>`;
+    const lbl=state.comp[n]>0?`C${state.comp[n]}`:'';
+    html+=`<text x="${x}" y="${y+26}" text-anchor="middle" font-size="10" fill="#5F5E5A">${lbl}</text>`;
+  }
+  svg.innerHTML=html;
+}
+
+function updateCCUI(s) {
+  document.getElementById('cc-queue').textContent = s.queue&&s.queue.length>0?'['+s.queue.join(', ')+']':'[ ]';
+  document.getElementById('cc-comps').textContent = CC_NODES.map(v=>v+':'+(s.comp[v]>0?'C'+s.comp[v]:'-')).join('  ');
+  document.getElementById('cc-total').textContent = s.compNum;
+}
+
+function ccReset() {
+  ccSteps=buildCCSteps(); _ccIdx=0;
+  drawCCGraph(ccSteps[0]);
+  updateCCUI(ccSteps[0]);
+  document.getElementById('cc-log').innerHTML='<div class="log-line highlight">Busca de componentes iniciada</div>';
+  document.getElementById('cc-step-label').textContent='passo 0';
+}
+
+function ccStep() {
+  if (!ccInit) initCC();
+  _ccIdx=Math.min(_ccIdx+1,ccSteps.length-1);
+  const s=ccSteps[_ccIdx];
+  drawCCGraph(s); updateCCUI(s);
+  document.getElementById('cc-step-label').textContent='passo '+_ccIdx;
+  appendLog('cc-log', s.msg, _ccIdx===ccSteps.length-1?'highlight':'');
+}
+
+/* ══════════════════════════════════════════════════════
+   DETECCAO DE CICLOS
+══════════════════════════════════════════════════════ */
+// Triangulo 0-1-2 + galho 0-3
+const CYCLE_NODES = [0,1,2,3];
+const CYCLE_EDGES = [[0,1],[1,2],[2,0],[0,3]];
+// adj com prepend: add(0,1)->0:[1],1:[0]; add(1,2)->1:[2,0],2:[1]; add(2,0)->2:[0,1],0:[2,1]; add(0,3)->0:[3,2,1],3:[0]
+const CYCLE_ADJ   = {0:[3,2,1], 1:[2,0], 2:[0,1], 3:[0]};
+const CYCLE_POS   = {0:[110,90], 1:[250,90], 2:[180,20], 3:[30,65]};
+let cycleInit=false, cycleSteps=[], _cycleIdx=0;
+
+function buildCycleSteps() {
+  const steps=[];
+  const color={};
+  CYCLE_NODES.forEach(v=>color[v]='W');
+  let hasCycle=false, backEdge=null;
+  const push=(msg,cur=null,be=null)=>steps.push({color:{...color},hasCycle,msg,current:cur,backEdge:be||backEdge});
+  push("Inicializando DFS para deteccao de ciclos");
+  function visit(u,p) {
+    color[u]='G';
+    push(`Descoberto ${u} (CINZENTO)`,u);
+    for (const v of CYCLE_ADJ[u]) {
+      if (color[v]==='W') {
+        push(`Aresta arvore: (${u},${v}) — ${v} nao visitado`,u);
+        visit(v,u);
+      } else if (color[v]==='G' && v!==p) {
+        hasCycle=true; backEdge=[u,v];
+        push(`CICLO! Aresta retorno: (${u},${v}) — ${v} e CINZENTO e nao e o pai`,u,[u,v]);
+      } else if (v===p) {
+        push(`Aresta (${u},${v}): ignorada (e o pai)`,u);
+      }
+    }
+    color[u]='B';
+    push(`Finalizado ${u} (PRETO)`,u);
+  }
+  for (const u of CYCLE_NODES) { if (color[u]==='W') visit(u,-1); }
+  push(hasCycle?`Resultado: CICLO encontrado — aresta (${backEdge[0]},${backEdge[1]})`:'Resultado: Nenhum ciclo');
+  return steps;
+}
+
+function initCycle() { cycleInit=true; cycleReset(); }
+
+function drawCycleGraph(state) {
+  const svg=document.getElementById('cycle-svg');
+  let html='';
+  CYCLE_EDGES.forEach(([a,b])=>{
+    const [x1,y1]=CYCLE_POS[a],[x2,y2]=CYCLE_POS[b];
+    const isBE=state.backEdge&&((state.backEdge[0]===a&&state.backEdge[1]===b)||(state.backEdge[0]===b&&state.backEdge[1]===a));
+    html+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isBE?'#D85A30':'#B4B2A9'}" stroke-width="${isBE?2.5:1}"/>`;
+  });
+  if (state.backEdge) {
+    const [a,b]=state.backEdge;
+    const [x1,y1]=CYCLE_POS[a],[x2,y2]=CYCLE_POS[b];
+    html+=`<text x="${(x1+x2)/2+5}" y="${(y1+y2)/2-8}" text-anchor="middle" font-size="10" fill="#D85A30" font-weight="500">CICLO</text>`;
+  }
+  for (const n of CYCLE_NODES) {
+    const [x,y]=CYCLE_POS[n];
+    html+=`<circle cx="${x}" cy="${y}" r="18" fill="${CMAP[state.color[n]||'W']}" stroke="${state.current===n?'#185FA5':'#B4B2A9'}" stroke-width="${state.current===n?2.5:1}"/>`;
+    html+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="${TMAP[state.color[n]||'W']}" font-weight="500">${n}</text>`;
+  }
+  svg.innerHTML=html;
+}
+
+function updateCycleUI(s) {
+  const r=document.getElementById('cycle-result');
+  const e=document.getElementById('cycle-edge');
+  if (s.hasCycle) {
+    r.textContent='CICLO ENCONTRADO'; r.style.color='#D85A30';
+    e.textContent=s.backEdge?`aresta de retorno: (${s.backEdge[0]},${s.backEdge[1]})`:'';
+  } else {
+    r.textContent='nenhum ciclo ate agora'; r.style.color='var(--color-text-secondary)'; e.textContent='';
+  }
+}
+
+function cycleReset() {
+  cycleSteps=buildCycleSteps(); _cycleIdx=0;
+  drawCycleGraph(cycleSteps[0]);
+  updateCycleUI(cycleSteps[0]);
+  document.getElementById('cycle-log').innerHTML='<div class="log-line highlight">DFS iniciado</div>';
+  document.getElementById('cycle-step-label').textContent='passo 0';
+}
+
+function cycleStep() {
+  if (!cycleInit) initCycle();
+  _cycleIdx=Math.min(_cycleIdx+1,cycleSteps.length-1);
+  const s=cycleSteps[_cycleIdx];
+  drawCycleGraph(s); updateCycleUI(s);
+  document.getElementById('cycle-step-label').textContent='passo '+_cycleIdx;
+  const isCiclo=s.msg.includes('CICLO!');
+  appendLog('cycle-log', s.msg, _cycleIdx===cycleSteps.length-1?'highlight':isCiclo?'warn':'');
+}
+
+/* ══════════════════════════════════════════════════════
+   PONTOS DE ARTICULACAO
+══════════════════════════════════════════════════════ */
+const ARTIC_NODES = [0,1,2,3,4];
+const ARTIC_EDGES = [[0,1],[0,2],[1,3],[1,4]];
+// prepend order: add(0,1)->0:[1]; add(0,2)->0:[2,1]; add(1,3)->1:[3,0]; add(1,4)->1:[4,3,0]
+const ARTIC_ADJ   = {0:[2,1], 1:[4,3,0], 2:[0], 3:[1], 4:[1]};
+const ARTIC_POS   = {2:[50,65], 0:[160,65], 1:[280,65], 3:[370,25], 4:[370,105]};
+let articInit=false, articSteps=[], _articIdx=0;
+
+function buildArticSteps() {
+  const steps=[];
+  const color={},desc={},low={},artic={};
+  ARTIC_NODES.forEach(v=>{color[v]='W';artic[v]=false;});
+  let t=0;
+  const push=(msg,cur=null)=>steps.push({color:{...color},desc:{...desc},low:{...low},artic:{...artic},msg,current:cur});
+  push("Inicializando: todos BRANCO, desc/low indefinidos");
+  function visit(u,pred) {
+    t++; desc[u]=low[u]=t; color[u]='G'; let filhos=0;
+    push(`Descoberto ${u}: desc[${u}]=${desc[u]}, low[${u}]=${low[u]}`,u);
+    for (const v of ARTIC_ADJ[u]) {
+      if (color[v]==='W') {
+        filhos++;
+        push(`Aresta arvore: (${u},${v}) — visitando ${v}`,u);
+        visit(v,u);
+        if (low[v]<low[u]) { low[u]=low[v]; push(`Atualiza low[${u}]=min(low[${u}],low[${v}])=${low[u]}`,u); }
+        if (pred===-1 && filhos>1) { artic[u]=true; push(`ARTICULACAO! ${u} e raiz com ${filhos} filhos DFS`,u); }
+        if (pred!==-1 && low[v]>=desc[u]) { artic[u]=true; push(`ARTICULACAO! low[${v}]=${low[v]} >= desc[${u}]=${desc[u]}`,u); }
+      } else if (v!==pred) {
+        if (desc[v]<low[u]) { low[u]=desc[v]; push(`Aresta retorno (${u},${v}): low[${u}]=min(low[${u}],desc[${v}])=${low[u]}`,u); }
+      } else {
+        push(`Aresta (${u},${v}): ignorada (pai)`,u);
+      }
+    }
+    color[u]='B';
+    push(`Finalizado ${u} — desc=${desc[u]}, low=${low[u]}`,u);
+  }
+  for (const u of ARTIC_NODES) { if (color[u]==='W') visit(u,-1); }
+  const arts=ARTIC_NODES.filter(v=>artic[v]);
+  push(`Resultado: articulacoes = {${arts.join(', ')||'nenhuma'}}`);
+  return steps;
+}
+
+function initArtic() { articInit=true; articReset(); }
+
+function drawArticGraph(state) {
+  const svg=document.getElementById('artic-svg');
+  let html='';
+  ARTIC_EDGES.forEach(([a,b])=>{
+    const [x1,y1]=ARTIC_POS[a],[x2,y2]=ARTIC_POS[b];
+    html+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B4B2A9" stroke-width="1"/>`;
+  });
+  for (const n of ARTIC_NODES) {
+    const [x,y]=ARTIC_POS[n];
+    const isArt=state.artic&&state.artic[n];
+    const isCur=state.current===n;
+    html+=`<circle cx="${x}" cy="${y}" r="18" fill="${CMAP[state.color[n]||'W']}" stroke="${isArt?'#D85A30':isCur?'#185FA5':'#B4B2A9'}" stroke-width="${isArt||isCur?2.5:1}"/>`;
+    html+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="${TMAP[state.color[n]||'W']}" font-weight="500">${n}</text>`;
+    const d=state.desc&&state.desc[n]!==undefined?state.desc[n]:'?';
+    const l=state.low&&state.low[n]!==undefined?state.low[n]:'?';
+    html+=`<text x="${x}" y="${y+27}" text-anchor="middle" font-size="9" fill="#5F5E5A">d${d}/l${l}</text>`;
+    if (isArt) html+=`<text x="${x}" y="${y-23}" text-anchor="middle" font-size="9" fill="#D85A30" font-weight="500">ART</text>`;
+  }
+  svg.innerHTML=html;
+}
+
+function updateArticUI(s) {
+  const descStr=ARTIC_NODES.map(v=>`${v}:${s.desc&&s.desc[v]!==undefined?s.desc[v]:'?'}`).join('  ');
+  const lowStr =ARTIC_NODES.map(v=>`${v}:${s.low&&s.low[v]!==undefined?s.low[v]:'?'}`).join('  ');
+  document.getElementById('artic-desc').textContent=descStr;
+  document.getElementById('artic-low').textContent=lowStr;
+  const arts=ARTIC_NODES.filter(v=>s.artic&&s.artic[v]);
+  document.getElementById('artic-found').textContent=arts.length>0?'{'+arts.join(', ')+'}'+'!':'{ }';
+}
+
+function articReset() {
+  articSteps=buildArticSteps(); _articIdx=0;
+  drawArticGraph(articSteps[0]);
+  updateArticUI(articSteps[0]);
+  document.getElementById('artic-log').innerHTML='<div class="log-line highlight">Busca de articulacoes iniciada</div>';
+  document.getElementById('artic-step-label').textContent='passo 0';
+}
+
+function articStep() {
+  if (!articInit) initArtic();
+  _articIdx=Math.min(_articIdx+1,articSteps.length-1);
+  const s=articSteps[_articIdx];
+  drawArticGraph(s); updateArticUI(s);
+  document.getElementById('artic-step-label').textContent='passo '+_articIdx;
+  const isArt=s.msg.includes('ARTICULACAO');
+  appendLog('artic-log', s.msg, _articIdx===articSteps.length-1?'highlight':isArt?'warn':'');
+}
+
+/* ══════════════════════════════════════════════════════
+   ORDENACAO TOPOLOGICA
+══════════════════════════════════════════════════════ */
+const TOPO_NODES = [0,1,2,3];
+const TOPO_EDGES = [[0,1],[0,2],[1,3],[2,3]]; // dirigidas
+// prepend: add(0,1)->0:[1]; add(0,2)->0:[2,1]; add(1,3)->1:[3]; add(2,3)->2:[3]
+const TOPO_ADJ   = {0:[2,1], 1:[3], 2:[3], 3:[]};
+const TOPO_POS   = {0:[60,65], 1:[190,25], 2:[190,105], 3:[330,65]};
+let topoInit=false, topoSteps=[], _topoIdx=0;
+
+function buildTopoSteps() {
+  const steps=[];
+  const color={};
+  TOPO_NODES.forEach(v=>color[v]='W');
+  let order=[];
+  const push=(msg,cur=null)=>steps.push({color:{...color},order:[...order],msg,current:cur});
+  push("Inicializando: todos BRANCO, lista vazia");
+  function visit(u) {
+    color[u]='G';
+    push(`Descoberto ${u} (CINZENTO)`,u);
+    for (const v of TOPO_ADJ[u]) {
+      if (color[v]==='W') { push(`Aresta (${u}→${v}): arvore — visitando ${v}`,u); visit(v); }
+      else { push(`Aresta (${u}→${v}): ${v} ja ${color[v]==='G'?'em progresso':'finalizado'} — ignora`,u); }
+    }
+    color[u]='B';
+    order=[u,...order];
+    push(`Finalizado ${u} → inserido na FRENTE: [${order.join(', ')}]`,u);
+  }
+  for (const u of TOPO_NODES) { if (color[u]==='W') visit(u); }
+  push(`Ordem topologica final: ${order.join(' → ')}`);
+  return steps;
+}
+
+function initTopo() { topoInit=true; topoReset(); }
+
+function drawTopoGraph(state) {
+  const svg=document.getElementById('topo-svg');
+  let html='<defs><marker id="tarr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#B4B2A9"/></marker></defs>';
+  TOPO_EDGES.forEach(([a,b])=>{
+    const [x1,y1]=TOPO_POS[a],[x2,y2]=TOPO_POS[b];
+    const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy),ux=dx/len,uy=dy/len;
+    html+=`<line x1="${x1+ux*19}" y1="${y1+uy*19}" x2="${x2-ux*19}" y2="${y2-uy*19}" stroke="#B4B2A9" stroke-width="1.2" marker-end="url(#tarr)"/>`;
+  });
+  for (const n of TOPO_NODES) {
+    const [x,y]=TOPO_POS[n];
+    const pos=state.order.indexOf(n);
+    html+=`<circle cx="${x}" cy="${y}" r="18" fill="${CMAP[state.color[n]||'W']}" stroke="${state.current===n?'#185FA5':'#B4B2A9'}" stroke-width="${state.current===n?2.5:1}"/>`;
+    html+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="${TMAP[state.color[n]||'W']}" font-weight="500">${n}</text>`;
+    if (pos>=0) html+=`<text x="${x}" y="${y+27}" text-anchor="middle" font-size="10" fill="#5F5E5A">#${pos+1}</text>`;
+  }
+  svg.innerHTML=html;
+}
+
+function updateTopoUI(s) {
+  document.getElementById('topo-order').textContent = s.order.length>0?'['+s.order.join(', ')+']':'[ ]';
+}
+
+function topoReset() {
+  topoSteps=buildTopoSteps(); _topoIdx=0;
+  drawTopoGraph(topoSteps[0]);
+  updateTopoUI(topoSteps[0]);
+  document.getElementById('topo-log').innerHTML='<div class="log-line highlight">Ordenacao topologica iniciada</div>';
+  document.getElementById('topo-step-label').textContent='passo 0';
+}
+
+function topoStep() {
+  if (!topoInit) initTopo();
+  _topoIdx=Math.min(_topoIdx+1,topoSteps.length-1);
+  const s=topoSteps[_topoIdx];
+  drawTopoGraph(s); updateTopoUI(s);
+  document.getElementById('topo-step-label').textContent='passo '+_topoIdx;
+  const isFinal=s.msg.includes('final');
+  appendLog('topo-log', s.msg, _topoIdx===topoSteps.length-1||isFinal?'highlight':'');
+}
+
+/* boot */
+initBFS();
+</script>

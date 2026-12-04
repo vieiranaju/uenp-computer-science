@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nó Distribuído</title>
+</head>
+
+<body>
+    <h2>Sistema Distribuído - Nó</h2>
+    ID do nó:
+    <input id="nodeid">
+    <br><br>
+    Mensagem:
+    <input id="msg">
+
+    <button onclick="send()">Enviar</button>
+
+    <h3>Mensagens recebidas</h3>
+
+    <div id="log"></div>
+
+</html>
+<script>
+
+    let responderam = ""
+
+    let nodeId = Math.random().toString(36).slice(2, 6)
+
+    function log(text) {
+        document.getElementById("log").innerHTML += text + "<br>"
+    }
+
+    function send() {
+
+        let msg = document.getElementById("msg").value
+        localStorage.setItem("contador", 0)
+        localStorage.setItem("message", msg)
+
+        setTimeout(() => {
+            let total = responderam ? responderam.split(",").length : 0
+            if (total < 4) {
+                log("TIMEOUT: só " + total + " de 4 responderam: " + responderam)
+            }
+        }, 5000)
+
+    }
+
+    window.addEventListener("storage", function (event) {
+
+        if (event.key === "message") {
+
+            let atraso = Math.floor(Math.random() * 10000)
+
+            setTimeout(() => {
+
+                log("Recebido (delay " + atraso + " ms): " + event.newValue)
+
+                let c = parseInt(localStorage.getItem("contador") || 0)
+                c++
+                localStorage.setItem("contador", c)
+
+                localStorage.setItem("ack_" + nodeId, event.newValue)
+
+            }, atraso)
+
+        }
+
+        if (event.key === "contador") {
+            if (parseInt(event.newValue) === 4) {
+                log("Todas as 4 abas receberam a mensagem")
+            }
+        }
+
+        if (event.key.startsWith("ack_")) {
+            let quem = event.key.replace("ack_", "")
+            log("ACK de: " + quem)
+
+            if (!responderam.includes(quem)) {
+                responderam = responderam ? responderam + "," + quem : quem
+            }
+
+            let total = responderam.split(",").length
+
+            if (total === 3) {
+                log("Minimo de nos atingido (3 de 4): " + responderam)
+            }
+
+            if (total === 4) {
+                log("Todas as 4 abas responderam: " + responderam)
+            }
+        }
+
+    })
+
+</script>
+
+</body>
+
+</html>
